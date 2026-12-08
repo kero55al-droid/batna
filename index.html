@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الباطنة">
+<title>الباطنة — متابعة المنهج</title>
+<style>
+  :root{
+    --bg:#f4f8f7; --card:#ffffff; --ink:#0e2321; --muted:#6b8380;
+    --teal:#0f766e; --teal-soft:#d8f2ee; --coral:#f4715f; --coral-soft:#fde5e0;
+    --line:#e3ecea; --shadow:0 2px 10px rgba(14,35,33,.06);
+    --safe-b:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:16px;line-height:1.5;padding-bottom:calc(28px + var(--safe-b));
+  }
+  button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  header{
+    position:sticky;top:0;z-index:20;background:rgba(244,248,247,.94);
+    backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid var(--line);
+    padding:14px 16px 12px;
+  }
+  .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  h1{font-size:19px;margin:0;font-weight:800;letter-spacing:-.2px}
+  .hsub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .editbtn{
+    border:1px solid var(--line);background:var(--card);border-radius:999px;
+    padding:7px 14px;font-size:13.5px;font-weight:700;color:var(--teal);
+    box-shadow:var(--shadow);white-space:nowrap;
+  }
+  .editbtn.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .bar{height:9px;border-radius:999px;background:#e6efed;overflow:hidden;margin-top:12px}
+  .bar>i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,var(--teal),#2f9e8f);transition:width .35s ease}
+  .prog{display:flex;justify-content:space-between;align-items:baseline;margin-top:7px;font-size:13px;color:var(--muted)}
+  .prog b{color:var(--ink);font-size:14.5px}
+  .pct{font-weight:800;color:var(--teal)}
+  main{padding:12px 12px 0}
+  .sec{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+  .sechd{display:flex;align-items:center;gap:9px;padding:13px 14px;width:100%;text-align:right}
+  .sechd .nm{font-weight:800;font-size:15.5px;flex:1}
+  .sechd .cnt{font-size:12.5px;color:var(--muted);background:#f1f6f5;border-radius:999px;padding:3px 9px;font-weight:700}
+  .sechd .cnt.done{background:var(--teal-soft);color:var(--teal)}
+  .sechd .cv{color:var(--muted);font-size:12px;transition:transform .2s}
+  .sec.closed .cv{transform:rotate(90deg)}
+  .sec.closed .rows{display:none}
+  .rows{border-top:1px solid var(--line)}
+  .row{display:flex;align-items:flex-start;gap:11px;padding:11px 14px;border-bottom:1px solid #f0f5f4}
+  .row:last-child{border-bottom:0}
+  .row.done{background:#fbfdfd}
+  .tick{
+    flex:0 0 24px;width:24px;height:24px;margin-top:2px;border-radius:8px;
+    border:2px solid #cbdad7;background:#fff;display:grid;place-items:center;
+    transition:background .15s,border-color .15s,transform .1s;
+  }
+  .tick svg{width:14px;height:14px;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+  .row.done .tick{background:var(--teal);border-color:var(--teal)}
+  .row.done .tick svg{opacity:1;transform:scale(1)}
+  .tick:active{transform:scale(.92)}
+  .tname{flex:1;text-align:right;font-size:15px;line-height:1.45;padding:1px 0;display:block}
+  .row.done .tname{color:var(--muted);text-decoration:line-through;text-decoration-color:#b9cbc8}
+  .lect{font-size:11px;color:var(--teal);background:var(--teal-soft);border-radius:6px;
+    padding:2px 6px;font-weight:700;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
+  .rowact{display:none;gap:6px;margin-top:2px}
+  body.editing .rowact{display:flex}
+  .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+    background:#f1f6f5;font-size:14px;color:var(--muted)}
+  .ico.del{background:var(--coral-soft);color:#c1402f}
+  .addrow{width:100%;padding:11px 14px;text-align:right;color:var(--teal);font-weight:700;font-size:14px;
+    border-top:1px dashed var(--line);display:none}
+  body.editing .addrow{display:block}
+  .editbar{display:none;padding:0 12px 8px}
+  body.editing .editbar{display:flex;gap:8px}
+  .ghost{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px;
+    padding:12px;font-weight:700;font-size:14px;color:var(--ink)}
+  .ghost.danger{color:#c1402f}
+  .hint{font-size:12.5px;color:var(--muted);text-align:center;padding:6px 20px 18px;line-height:1.6}
+  .ov{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
+  .ov.show{display:flex;animation:up .22s ease}
+  @keyframes up{from{transform:translateY(14px);opacity:.6}to{transform:none;opacity:1}}
+  .ovhd{display:flex;align-items:center;gap:10px;padding:14px 14px 12px;background:var(--card);
+    border-bottom:1px solid var(--line);position:sticky;top:0}
+  .back{width:34px;height:34px;border-radius:10px;background:#f1f6f5;display:grid;place-items:center;font-size:17px;flex:0 0 auto}
+  .ovttl{font-weight:800;font-size:15.5px;flex:1;line-height:1.35}
+  .ovbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 40px}
+  .lec{max-width:680px;margin:0 auto;font-size:15.5px}
+  .lec h2{font-size:17px;margin:22px 0 8px;color:var(--teal);font-weight:800}
+  .lec h2:first-child{margin-top:0}
+  .lec p{margin:0 0 10px}
+  .lec ul{margin:0 0 12px;padding-inline-start:20px}
+  .lec li{margin-bottom:5px}
+  .lec .ar{color:var(--muted);font-size:14px}
+  .card2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 12px;box-shadow:var(--shadow)}
+  .mn{background:var(--teal-soft);border-radius:12px;padding:11px 13px;margin:10px 0 14px;font-size:14.5px}
+  .mn b{color:var(--teal)}
+  .warn{background:var(--coral-soft);border-radius:12px;padding:11px 13px;margin:10px 0 14px;font-size:14.5px}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 12px;background:var(--card);table-layout:fixed}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:right;vertical-align:top;word-break:break-word}
+  th:first-child,td:first-child{width:34%}
+  th{background:#f1f6f5;font-weight:700}
+  .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .q p{margin:0 0 8px;font-weight:600}
+  .q button{width:100%;text-align:right;padding:9px 11px;border-radius:10px;background:#f5f9f8;margin-bottom:6px;font-size:14.5px;border:1px solid transparent}
+  .q button.sel{border-color:var(--teal);background:var(--teal-soft)}
+  .ans{display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--teal-soft);font-size:14.5px}
+  .ans.show{display:block}
+  .empty{max-width:520px;margin:26px auto;text-align:center}
+  .empty .big{font-size:40px;margin-bottom:10px}
+  .empty h2{font-size:17px;margin:0 0 8px}
+  .empty p{color:var(--muted);font-size:14.5px;margin:0 0 18px;line-height:1.7}
+  .cta{display:block;width:100%;background:var(--teal);color:#fff;border-radius:14px;padding:15px;
+    font-weight:800;font-size:15.5px;margin-bottom:10px;box-shadow:0 6px 18px rgba(15,118,110,.22)}
+  .cta.sec2{background:var(--card);color:var(--teal);border:1px solid var(--teal);box-shadow:none}
+  .md{position:fixed;inset:0;z-index:90;background:rgba(10,30,28,.42);display:none;align-items:center;justify-content:center;padding:18px}
+  .md.show{display:flex}
+  .mdbox{background:var(--card);border-radius:18px;padding:18px;width:100%;max-width:400px}
+  .mdbox h3{margin:0 0 12px;font-size:16.5px}
+  .mdbox input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;
+    font-family:inherit;background:#fbfdfd;color:var(--ink)}
+  .mdbox input:focus{outline:2px solid var(--teal-soft);border-color:var(--teal)}
+  .mdb{display:flex;gap:8px;margin-top:14px}
+  .mdb button{flex:1;border-radius:12px;padding:12px;font-weight:700;font-size:14.5px}
+  .mdb .ok{background:var(--teal);color:#fff}
+  .mdb .no{background:#f1f6f5;color:var(--muted)}
+  .toast{position:fixed;bottom:calc(22px + var(--safe-b));left:50%;transform:translateX(-50%) translateY(20px);
+    background:#0e2321;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;z-index:120;
+    opacity:0;transition:.25s;pointer-events:none;max-width:88vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div>
+      <h1>الباطنة — متابعة المنهج</h1>
+      <div class="hsub" id="hsub">كل الموضوعات اللي عليك</div>
+    </div>
+    <button class="editbtn" id="editbtn">تعديل</button>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="prog">
+    <span><b id="doneN">0</b> من <b id="totalN">0</b> موضوع</span>
+    <span class="pct" id="pctN">0%</span>
+  </div>
+</header>
+
+<main id="list"></main>
+<div class="editbar" id="editbar">
+  <button class="ghost" id="addsec">＋ قسم جديد</button>
+  <button class="ghost danger" id="reset">استرجاع القائمة الأصلية</button>
+</div>
+<div class="hint" id="hint">دوس على اسم أي موضوع يفتحلك محاضرته · علّم ✓ لما تخلصه · مش لازم بالترتيب</div>
+
+<div class="ov" id="ov">
+  <div class="ovhd">
+    <button class="back" id="ovback">›</button>
+    <div class="ovttl" id="ovttl">المحاضرة</div>
+  </div>
+  <div class="ovbody" id="ovbody"></div>
+</div>
+
+<div class="md" id="md">
+  <div class="mdbox">
+    <h3 id="mdttl">اسم الموضوع</h3>
+    <input id="mdin" type="text" autocomplete="off">
+    <div class="mdb">
+      <button class="ok" id="mdok">حفظ</button>
+      <button class="no" id="mdcancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+const SEED = [
+  {id:"chest", name:"الصدر", topics:[
+    "Upper respiratory tract infections","Acute bronchitis","COPD","Bronchial asthma",
+    "Bronchiectasis","Pneumonia","Pulmonary tuberculosis","Pleural effusion",
+    "Pneumothorax","Interstitial lung disease","Respiratory failure and oxygen therapy","Lung cancer",
+    "Mediastinal masses"
+  ]},
+  {id:"cardio", name:"القلب", topics:[
+    "Systemic hypertension","History and symptoms of cardiac disease","Understanding the ECG","ECG abnormalities in brief",
+    "Arrhythmias, VT/VF, heart block and pacemaker","Atherosclerotic CAD, angina and AMI","Infective endocarditis","Rheumatic fever",
+    "Aortic dissection","Congestive heart failure","Acute HF, pulmonary edema and cardiogenic shock","Cardiovascular causes of chest pain",
+    "Pulmonary embolism","Pericardial diseases","Cardiomyopathies","Syncope"
+  ]},
+  {id:"nephro", name:"الكلى", topics:[
+    "Urinary tract infection (UTI)","Acute kidney injury (AKI)","Chronic kidney disease (CKD)","Sodium and water disorders",
+    "Potassium disorders","Acid-base disorders","Glomerulonephritis","Nephrotic syndrome",
+    "Interstitial nephritis and drug-induced kidney disease","Renal stones","Dialysis and renal transplantation","The kidney in systemic disease"
+  ]},
+  {id:"git", name:"الجهاز الهضمي", topics:[
+    "Esophageal disorders (GERD / achalasia)","Peptic ulcer disease and H. pylori","Upper GI bleeding","Acute and chronic diarrhea",
+    "Malabsorption and celiac disease","Inflammatory bowel disease (IBD)","Irritable bowel syndrome (IBS)","Constipation",
+    "Chronic abdominal pain","Acute abdomen (approach)"
+  ]},
+  {id:"liver", name:"الكبد", topics:[
+    "Hepatitis B","Hepatitis C","Acute liver failure","Liver cirrhosis",
+    "Ascites and spontaneous bacterial peritonitis","Hepatic encephalopathy","Portal hypertension and variceal bleeding","Hepatocellular carcinoma (HCC)",
+    "Fatty, autoimmune and drug-induced liver disease"
+  ]},
+  {id:"neuro", name:"المخ والأعصاب", topics:[
+    "Stroke","Epilepsy and status epilepticus","Headache and migraine","Multiple sclerosis",
+    "Parkinson's disease and movement disorders","Meningitis and encephalitis","Peripheral neuropathy","Myasthenia gravis",
+    "Spinal cord lesions","Coma and altered consciousness","Vertigo","Dementia"
+  ]},
+  {id:"heme", name:"الدم", topics:[
+    "Iron deficiency anemia","Megaloblastic anemia","Hemolytic anemias","Aplastic anemia and pancytopenia",
+    "Acute leukemia","Chronic leukemia (CML / CLL)","Lymphoma (Hodgkin / NHL)","Multiple myeloma",
+    "Bleeding disorders and platelet disorders","Thrombophilia and venous thrombosis","Blood transfusion"
+  ]},
+  {id:"endo", name:"الغدد", topics:[
+    "Hyperthyroidism","Hypothyroidism","Thyroid nodules and cancer","Diabetes mellitus: diagnosis and management",
+    "Diabetic emergencies (DKA / HHS)","Hypoglycemia","Pituitary disorders","Adrenal disorders (Cushing / Addison / pheochromocytoma)",
+    "Calcium and parathyroid disorders","Dyslipidemia","Obesity"
+  ]},
+  {id:"rheum", name:"الروماتيزم", topics:[
+    "Rheumatoid arthritis (RA)","Systemic lupus erythematosus (SLE)","Osteoarthritis (OA)","Gout and crystal arthritis",
+    "Ankylosing spondylitis","Systemic sclerosis","Vasculitis","Polymyositis and dermatomyositis",
+    "Osteoporosis"
+  ]},
+  {id:"immuno", name:"المناعة والحساسية (MCQ)", topics:[
+    "Anaphylaxis","Urticaria, angioedema and drug allergy","Immunodeficiency"
+  ]},
+  {id:"vener", name:"الجلدية والتناسلية (MCQ)", topics:[
+    "Syphilis","Gonorrhea and urethritis","Genital ulcers and discharge (approach)"
+  ]},
+  {id:"andrology", name:"الذكورة (MCQ)", topics:[
+    "Erectile dysfunction","Male infertility","Testicular and prostatic disorders"
+  ]},
+  {id:"geriatrics", name:"طب المسنين (MCQ)", topics:[
+    "Falls in the elderly","Delirium and dementia in the elderly","Polypharmacy and urinary incontinence"
+  ]},
+  {id:"nutrition", name:"التغذية (MCQ)", topics:[
+    "Nutritional assessment and malnutrition","Enteral and parenteral nutrition"
+  ]}
+];
+
+const LECTURES = {
+  "cardio-9": {title:"فشل القلب المزمن (Congestive heart failure)", html:`
+  <div class="lec">
+    <div class="card2" style="background:var(--teal-soft);border:0">
+      <b>محاضرة البداية في الكارديو.</b> الملف الكامل بيتبني دلوقتي من كتاب CARDIO Lectures (د. سامح مسعد) وهيوصلك على واتساب، والمحاضرة دي تقدر تذاكر منها من هنا على طول.
+    </div>
+
+    <h2>1) تعريف وتقسيم</h2>
+    <p>Heart failure = inability of the heart to deliver enough output for the body's needs, or only at raised filling pressures.</p>
+    <p class="ar">يعني القلب مش قادر يضخ كفاية، أو بيضخ بس على ضغط عالي في القلب.</p>
+    <table>
+      <tr><th>النوع</th><th>EF</th><th>الملاحظة</th></tr>
+      <tr><td>HFrEF</td><td>≤ 40%</td><td>العلاج اللي بيغير المسار (4 pillars)</td></tr>
+      <tr><td>HFmrEF</td><td>41–49%</td><td>في المنتصف</td></tr>
+      <tr><td>HFpEF</td><td>≥ 50%</td><td>مشكلة استرخاء، غالبًا مع HTN / سمنة / سكري / سن كبير</td></tr>
+    </table>
+    <p>Side matters: left-sided → pulmonary congestion (dyspnea, orthopnea, basal crepitations). Right-sided → systemic congestion (edema, JVP↑, hepatomegaly, ascites).</p>
+
+    <h2>2) الأسباب</h2>
+    <div class="mn"><b>Mnemonic: "I-V-HAM"</b> — Ischemic heart disease · Valvular · Hypertension · Arrhythmia (AF) · Myopathy (dilated, hypertrophic, infiltrative) — plus anemia, thyrotoxicosis and drugs as aggravating factors.</div>
+    <p>الأسباب القابلة للعلاج لازم تتشيك دايمًا: شرايين تاجية، صمام، ضغط، رجفان أذيني، أنيميا، غدة درقية.</p>
+
+    <h2>3) الأعراض والعلامات</h2>
+    <ul>
+      <li><b>Left:</b> exertional dyspnea, orthopnea, PND, fatigue, cough, basal fine crepitations, S3, displaced apex.</li>
+      <li><b>Right:</b> ankle edema, abdominal fullness, JVP↑, tender hepatomegaly, ascites.</li>
+      <li>Low cardiac output: cold extremities, hypotension, confusion, oliguria (the "wet and cold" patient).</li>
+    </ul>
+
+    <h2>4) تصنيف NYHA</h2>
+    <table>
+      <tr><th>Class</th><th>المجهود اللي بيسبب أعراض</th></tr>
+      <tr><td>I</td><td>مفيش أعراض مع المجهود العادي</td></tr>
+      <tr><td>II</td><td>أعراض مع مجهود عادي (طلوع سلم)</td></tr>
+      <tr><td>III</td><td>أعراض مع مجهود بسيط (مشي في البيت)</td></tr>
+      <tr><td>IV</td><td>أعراض وقت الراحة</td></tr>
+    </table>
+
+    <h2>5) الفحوصات</h2>
+    <ul>
+      <li><b>BNP / NT-proBNP:</b> high negative predictive value — a normal value makes HF unlikely. Beware obesity (lowers) and AF / renal failure / age (raise).</li>
+      <li><b>Echo:</b> the key test — EF, wall motion, valves, chambers, filling pressures.</li>
+      <li>ECG, CXR (cardiomegaly, congestion), CBC, renal function, electrolytes, TSH, iron studies.</li>
+      <li>Ischemia assessment (stress / angiography) when CAD is possible.</li>
+    </ul>
+
+    <h2>6) العلاج في HFrEF</h2>
+    <div class="mn"><b>Mnemonic: "BAM-S"</b> — <b>B</b>eta-blocker · <b>A</b>RNI (or ACEI) · <b>M</b>RA (spironolactone) · <b>S</b>GLT2 inhibitor (dapagliflozin). These four reduce mortality. Start early and titrate.</div>
+    <ul>
+      <li><b>Congestion:</b> loop diuretic (furosemide) for symptoms only — it doesn't reduce mortality.</li>
+      <li><b>Devices:</b> ICD if EF ≤ 35% with symptoms despite 3 months of optimal therapy; CRT if wide QRS (LBBB) with low EF.</li>
+      <li><b>Avoid / caution:</b> NSAIDs, non-dihydropyridine CCB in HFrEF, thiazolidinediones, high sodium intake.</li>
+    </ul>
+    <p><b>HFpEF:</b> the classic pillars don't clearly reduce mortality — control blood pressure, treat congestion with diuretics, an SGLT2 inhibitor helps, and treat the comorbidities (AF, diabetes, obesity, sleep apnea).</p>
+
+    <h2>7) الحالة الحادة: Pulmonary edema</h2>
+    <div class="card2">
+      <p><b>Patient:</b> severe dyspnea, orthopnea, sweating, pink frothy sputum, bilateral crepitations, hypoxia.</p>
+      <ul>
+        <li>Sit the patient up, high-flow oxygen; NIV (CPAP) if not improving.</li>
+        <li>IV loop diuretic (furosemide) for congestion.</li>
+        <li>Nitrates if blood pressure allows (not in hypotension or severe aortic stenosis).</li>
+        <li>Treat the trigger: ACS, arrhythmia, infection, anemia, non-compliance, thyroid.</li>
+      </ul>
+    </div>
+    <div class="warn"><b>Exam point:</b> digoxin doesn't improve mortality — it's for rate control in AF with HF and for symptom relief. Check the level and potassium.</div>
+
+    <h2>أسئلة سريعة</h2>
+    <div class="q" data-a="0">
+      <p>1. Patient with EF 30%, on optimal therapy 3 months, NYHA II. Which adds survival benefit?</p>
+      <button data-i="0">Furosemide</button><button data-i="1">Dapagliflozin</button><button data-i="2">Digoxin</button><button data-i="3">Amlodipine</button>
+      <div class="ans">الإجابة: <b>Dapagliflozin</b> — من عائلة الـ SGLT2 inhibitors اللي بتقلل الوفيات في HFrEF. الفيوروسيميد لأعراض الاحتباس، والديجوكسين مش بيقلل الوفيات، والأملوديبين ممنوع في HFrEF.</div>
+    </div>
+    <div class="q" data-a="1">
+      <p>2. Which finding best supports a cardiac cause of dyspnea?</p>
+      <button data-i="0">Wheezes</button><button data-i="1">Raised JVP with basal crepitations</button><button data-i="2">Prolonged expiration</button><button data-i="3">Fever</button>
+      <div class="ans">الإجابة: <b>Raised JVP + basal crepitations</b> — احتباس جهازي ورئوي مع بعض. الصفير وطول الزفير يرجّحوا الربو أو COPD.</div>
+    </div>
+    <div class="q" data-a="2">
+      <p>3. A patient with HFpEF (EF 55%). The most useful step is:</p>
+      <button data-i="0">Start ARNI</button><button data-i="1">Start an ICD</button><button data-i="2">Control blood pressure, congestion and comorbidities</button><button data-i="3">Start digoxin</button>
+      <div class="ans">الإجابة: <b>التحكم في الضغط والاحتباس والأمراض المصاحبة</b> (مع SGLT2 inhibitor). أجهزة الـ ICD مش مكانها HFpEF.</div>
+    </div>
+    <div class="q" data-a="0">
+      <p>4. Normal BNP in a breathless patient means:</p>
+      <button data-i="0">Heart failure is unlikely</button><button data-i="1">Heart failure is confirmed</button><button data-i="2">Nothing useful</button><button data-i="3">Must always repeat after 24h</button>
+      <div class="ans">الإجابة: <b>Heart failure is unlikely</b> — BNP عالي الحساسية السلبية، فالقيمة الطبيعية بتستبعد HF تقريبًا (مع مراعاة السمنة).</div>
+    </div>
+  </div>`
+  }
+};
+
+const KEY="batna_v1", BAK="batna_v1_bak";
+let S = load();
+
+function uid(){ return Math.random().toString(36).slice(2,9); }
+function seedState(){
+  return {v:2, branches: SEED.map(b=>({
+    id:b.id, name:b.name, open:true,
+    topics:b.topics.map((n,i)=>({id:b.id+"-"+i, name:n, done:false}))
+  }))};
+}
+function normalize(s){
+  if(!s || !Array.isArray(s.branches) || !s.branches.length) return null;
+  s.branches.forEach(b=>{ if(!Array.isArray(b.topics)) b.topics=[]; if(typeof b.open!=="boolean") b.open=true; });
+  return s;
+}
+function migrate(s){
+  if(!s || s.v>=2) return s;
+  const byId={};
+  SEED.forEach(b=>b.topics.forEach((n,i)=>{ byId[b.id+"-"+i]=n; }));
+  const AR=/[\u0600-\u06FF]/;
+  s.branches.forEach(b=>b.topics.forEach(t=>{
+    if(byId[t.id] && AR.test(t.name)) t.name = byId[t.id];
+  }));
+  s.v=2;
+  return s;
+}
+function load(){
+  let s=null;
+  try{ s = normalize(JSON.parse(localStorage.getItem(KEY)||"null")); }catch(e){ s=null; }
+  if(!s){ try{ s = normalize(JSON.parse(localStorage.getItem(BAK)||"null")); }catch(e){ s=null; } }
+  if(!s) return seedState();
+  const before = s.v;
+  s = migrate(s);
+  if(before !== 2){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+  return s;
+}
+function save(){
+  try{
+    const prev = localStorage.getItem(KEY);
+    if(prev) localStorage.setItem(BAK, prev);
+    localStorage.setItem(KEY, JSON.stringify(S));
+  }catch(e){ toast("مش قادر أحفظ على الجهاز"); }
+}
+function toast(msg){
+  const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+const list=document.getElementById("list");
+
+function totals(){
+  let d=0,t=0;
+  S.branches.forEach(b=>b.topics.forEach(x=>{t++; if(x.done)d++;}));
+  return {d,t};
+}
+function render(){
+  const {d,t}=totals();
+  document.getElementById("doneN").textContent=d;
+  document.getElementById("totalN").textContent=t;
+  const p = t? Math.round(d*100/t):0;
+  document.getElementById("pctN").textContent=p+"%";
+  document.getElementById("barfill").style.width=p+"%";
+  document.getElementById("hsub").textContent = (p===100 && t>0) ? "خلّصت المنهج كله 🎉" : "كل الموضوعات اللي عليك";
+
+  list.innerHTML = S.branches.map(b=>{
+    const bd=b.topics.filter(x=>x.done).length, bt=b.topics.length;
+    const all = bt>0 && bd===bt;
+    return `<section class="sec ${b.open?"":"closed"}" data-b="${b.id}">
+      <button class="sechd" data-act="toggle" data-b="${b.id}">
+        <span class="nm">${esc(b.name)}</span>
+        <span class="cnt ${all?"done":""}">${all?"✓ ":""}${bd}/${bt}</span>
+        <span class="cv">▾</span>
+      </button>
+      <div class="rows">
+        ${b.topics.map(x=>{
+          const lec = LECTURES[x.id];
+          return `<div class="row ${x.done?"done":""}" data-b="${b.id}" data-t="${x.id}">
+            <button class="tick" data-act="tick" data-b="${b.id}" data-t="${x.id}" aria-label="تم">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <button class="tname" data-act="open" data-b="${b.id}" data-t="${x.id}">${esc(x.name)}${lec?'<span class="lect">محاضرة</span>':''}</button>
+            <div class="rowact">
+              <button class="ico" data-act="ren" data-b="${b.id}" data-t="${x.id}">✏️</button>
+              <button class="ico del" data-act="del" data-b="${b.id}" data-t="${x.id}">🗑</button>
+            </div>
+          </div>`;
+        }).join("")}
+        <button class="addrow" data-act="addt" data-b="${b.id}">＋ ضيف موضوع في ${esc(b.name)}</button>
+      </div>
+    </section>`;
+  }).join("");
+}
+
+function findT(bid,tid){
+  const b=S.branches.find(x=>x.id===bid); if(!b) return {};
+  return {b, t:b.topics.find(x=>x.id===tid)};
+}
+
+list.addEventListener("click", e=>{
+  const el = e.target.closest("[data-act]"); if(!el) return;
+  const act=el.dataset.act, bid=el.dataset.b, tid=el.dataset.t;
+  if(act==="toggle"){
+    const b=S.branches.find(x=>x.id===bid); b.open=!b.open; save(); render(); return;
+  }
+  if(act==="tick"){
+    const {t}=findT(bid,tid); if(!t) return;
+    t.done=!t.done; save(); render();
+    if(t.done) toast("تمام ✓ "+t.name);
+    return;
+  }
+  if(act==="open"){ const {b,t}=findT(bid,tid); if(t) openLecture(b,t); return; }
+  if(act==="ren"){ const {t}=findT(bid,tid); if(t) askName("اسم الموضوع", t.name, v=>{ t.name=v; save(); render(); }); return; }
+  if(act==="del"){
+    const {b,t}=findT(bid,tid); if(!t) return;
+    if(confirm("تحذف «"+t.name+"» من القائمة؟")){ b.topics=b.topics.filter(x=>x.id!==tid); save(); render(); }
+    return;
+  }
+  if(act==="addt"){
+    const b=S.branches.find(x=>x.id===bid); if(!b) return;
+    askName("موضوع جديد في "+b.name, "", v=>{ b.topics.push({id:uid(),name:v,done:false}); b.open=true; save(); render(); });
+    return;
+  }
+});
+
+document.getElementById("editbtn").addEventListener("click", ()=>{
+  document.body.classList.toggle("editing");
+  const on=document.body.classList.contains("editing");
+  const btn=document.getElementById("editbtn");
+  btn.classList.toggle("on",on);
+  btn.textContent = on ? "تم" : "تعديل";
+  document.getElementById("hint").style.display = on ? "none" : "block";
+});
+
+document.getElementById("addsec").addEventListener("click", ()=>{
+  askName("اسم القسم الجديد", "", v=>{ S.branches.push({id:uid(),name:v,open:true,topics:[]}); save(); render(); });
+});
+
+document.getElementById("reset").addEventListener("click", ()=>{
+  if(confirm("ترجّع القائمة الأصلية؟ ده هيمسح أي تعديلات وعلامات ✓ انت عاملها.")){
+    S=seedState(); save(); render(); toast("رجعت القائمة الأصلية");
+  }
+});
+
+let nameCb=null;
+const md=document.getElementById("md"), mdin=document.getElementById("mdin");
+function askName(title, value, cb){
+  document.getElementById("mdttl").textContent=title;
+  mdin.value=value||""; nameCb=cb; md.classList.add("show");
+  setTimeout(()=>{ mdin.focus(); mdin.select(); },60);
+}
+function closeName(){ md.classList.remove("show"); nameCb=null; }
+document.getElementById("mdok").addEventListener("click", ()=>{
+  const v=mdin.value.trim(); if(!v){ mdin.focus(); return; }
+  const cb=nameCb; closeName(); if(cb) cb(v);
+});
+document.getElementById("mdcancel").addEventListener("click", closeName);
+mdin.addEventListener("keydown", e=>{ if(e.key==="Enter") document.getElementById("mdok").click(); });
+md.addEventListener("click", e=>{ if(e.target===md) closeName(); });
+
+const ov=document.getElementById("ov"), ovttl=document.getElementById("ovttl"), ovbody=document.getElementById("ovbody");
+let ovOpen=false;
+
+function openLecture(b,t){
+  const lec = LECTURES[t.id];
+  ovttl.textContent = t.name;
+  if(lec && lec.url){
+    ovbody.innerHTML = `<div class="empty">
+      <div class="big">📕</div>
+      <h2>${esc(t.name)}</h2>
+      <p>المحاضرة جاهزة كملف — افتحها من هنا.</p>
+      <a class="cta" href="${lec.url}" target="_blank" rel="noopener" style="text-align:center;text-decoration:none">افتح المحاضرة</a>
+    </div>`;
+  }else if(lec){
+    ovbody.innerHTML = lec.html;
+    wireQuiz();
+  }else{
+    ovbody.innerHTML = `<div class="empty">
+      <div class="big">📄</div>
+      <h2>محاضرة «${esc(t.name)}» لسه مش موجودة</h2>
+      <p>مفيش محاضرة متجهزة للموضوع ده لحد دلوقتي.<br>اطلبها بضغطة واحدة وهتتنزّل هنا أول ما تخلص.</p>
+      <button class="cta" id="askwa">اطلبها على واتساب</button>
+      <button class="cta sec2" id="asklec">انسخ الرسالة</button>
+    </div>`;
+    const msg = `عايز محاضرة ${t.name} — ${b.name}`;
+    document.getElementById("asklec").addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText(msg);
+        toast("اتنسخت الرسالة — الصقها في واتساب");
+      }catch(e){ toast("انسخ الرسالة: "+msg); }
+    });
+    document.getElementById("askwa").addEventListener("click", ()=>{
+      window.open("https://wa.me/?text="+encodeURIComponent(msg),"_blank");
+    });
+  }
+  ov.classList.add("show"); ovOpen=true;
+  ovbody.scrollTop=0;
+  history.pushState({lec:1},"","#lec");
+}
+function closeLecture(){
+  ov.classList.remove("show"); ovOpen=false;
+  ovbody.innerHTML="";
+  if(location.hash==="#lec") history.replaceState(null,"",location.pathname+location.search);
+}
+document.getElementById("ovback").addEventListener("click", ()=>{
+  if(history.state && history.state.lec) history.back(); else closeLecture();
+});
+window.addEventListener("popstate", ()=>{ if(ovOpen) closeLecture(); });
+
+let sx=0, sy=0, sw=false;
+document.addEventListener("touchstart", e=>{ if(!ovOpen) return; sx=e.touches[0].clientX; sy=e.touches[0].clientY; sw=true; }, {passive:true});
+document.addEventListener("touchend", e=>{
+  if(!ovOpen||!sw) return; sw=false;
+  const dx=e.changedTouches[0].clientX-sx, dy=Math.abs(e.changedTouches[0].clientY-sy);
+  if(dx>70 && dy<60) document.getElementById("ovback").click();
+}, {passive:true});
+
+function wireQuiz(){
+  ovbody.querySelectorAll(".q").forEach(q=>{
+    const ans=q.querySelector(".ans");
+    q.querySelectorAll("button[data-i]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        q.querySelectorAll("button[data-i]").forEach(x=>x.classList.remove("sel"));
+        btn.classList.add("sel");
+        ans.classList.add("show");
+      });
+    });
+  });
+}
+
+render();
+</script>
+</body>
+</html>
